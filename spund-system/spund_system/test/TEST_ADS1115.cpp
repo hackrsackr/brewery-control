@@ -1,8 +1,11 @@
 #include "Arduino.h"
-#include "ADS1115.h"
+#include "config.h"
+
+#include "ADS_Sensor.h"
 
 // ads constructor
-ADS1115 ads;
+ADS_Sensor ads;
+TwoWire I2CADS = TwoWire(0);
 
 void setup(void)
 {
