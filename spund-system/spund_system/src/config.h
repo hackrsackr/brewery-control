@@ -11,18 +11,22 @@
 #define _PASS SECRET_PASS
 
 // I2C Pins
-#define _I2C_SCL 22 // default
-#define _I2C_SDA 21 // default
-// #define _I2C_SCL 25
-// #define _I2C_SDA 26
+// #define _I2C_SCL 22 // default
+// #define _I2C_SDA 21 // default
+#define _I2C_SCL 25
+#define _I2C_SDA 26
 
 // MQTT Setup
-#define _MQTTHOST "192.168.1.2"
+// #define _MQTTHOST "192.168.1.2"
+// #define _MQTTPORT 1883
+// #define _CLIENTID "spund-system"
+// #define _SUBTOPIC "brewcast/history/spark-two"
+// #define _PUBTOPIC "brewcast/history/spund-system"
+#define _MQTTHOST "192.168.1.6"
 #define _MQTTPORT 1883
-#define _CLIENTID "spund-system"
-#define _SUBTOPIC "brewcast/history/spark-two"
-#define _PUBTOPIC "brewcast/history/spund-system"
-
+#define _CLIENTID "spund-system-dev"
+#define _SUBTOPIC "brewcast/history/spark-dev"
+#define _PUBTOPIC "brewcast/history/spund-system-dev"
 ///////////////////////////// SPUNDER CONFIG ///////////////////////////////////
 
 // Names
@@ -72,7 +76,7 @@ std::array<const double, _NUMBER_OF_SPUNDERS> _MAX_SENSOR_VOLTS = {
 
 // Max rated pressure in PSI
 std::array<const double, _NUMBER_OF_SPUNDERS> _MAX_PSIS = {
-    30.0,
+    60.0,
     60.0,
     60.0,
     60.0};
