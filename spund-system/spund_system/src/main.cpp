@@ -7,7 +7,6 @@
 #include "Spund_System.h"
 #include "Relay.h"
 
-#include "secrets.h"
 #include "server.h"
 #include "config.h"
 
@@ -15,35 +14,29 @@
 
 std::vector<Spund_System *> _SPUNDERS;
 
-EspMQTTClient client(SECRET_SSID, SECRET_PASS, _MQTTHOST, _CLIENTID, _MQTTPORT);
-void onConnectionEstablished();
-
+EspMQTTClient client(_SSID, _PASS, _MQTTHOST, _CLIENTID, _MQTTPORT);
 AsyncWebServer server(80);
+
+void onConnectionEstablished();
 void notFound(AsyncWebServerRequest *request);
 String processor(const String &var);
 
 void setup(void)
 {
     Serial.begin(115200);
+
+    client.enableDebuggingMessages();
     client.setMaxPacketSize(4096);
     client.enableOTA();
 
-    WiFi.disconnect(true);
-    delay(1000);
-    WiFi.begin(SECRET_SSID, SECRET_PASS);
-    uint8_t failed_connections = 0;
-    while (WiFi.status() != WL_CONNECTED)
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(_SSID, _PASS);
+    if (WiFi.waitForConnectResult() != WL_CONNECTED)
     {
-        delay(500);
-        Serial.println("connecting..");
-        failed_connections++;
-        if (failed_connections > 10)
-        {
-            Serial.println("restarting..");
-            ESP.restart();
-        }
+        Serial.printf("WiFi Failed!\n");
+        return;
     }
-    Serial.print("Connected to ");
+    Serial.print("IP Address: ");
     Serial.println(WiFi.localIP());
 
     for (auto &spund_cfg : spund_cfgs)
@@ -103,14 +96,14 @@ void onConnectionEstablished()
             spunder->tempC = input["data"][spunder->temp_sensor_id]["value[degC]"];
             spunder->tempF = spunder->tempC * 1.8 + 32;
 
-	    if (!spunder->tempC) 
-	    { 
-	    	Serial.print(spunder->spunder_id);
-	    	Serial.println(": no temp reading!");
-	    	continue;
-	    } 
-	    else 
-	    {
+	        if (!spunder->tempC) 
+	        { 
+	    	    Serial.print(spunder->spunder_id);
+	    	    Serial.println(": no temp reading!");
+	    	    continue;
+	        } 
+	        else 
+	        {
             	message["data"][spunder->spunder_id]["TempC"] = spunder->tempC;
             	message["data"][spunder->spunder_id]["Temp_Sensor"] = spunder->temp_sensor_id;
             	message["data"][spunder->spunder_id]["Volts"] = spunder->getVolts();
@@ -120,7 +113,7 @@ void onConnectionEstablished()
             	message["data"][spunder->spunder_id]["Vols"] = spunder->computeVols();
             	message["data"][spunder->spunder_id]["Relay_Toggled"] = spunder->testCarb();
             	message["data"][spunder->spunder_id]["Minutes_since_vent"] = spunder->getLastVent();
-	    }
+	        }
         }
 
         message["data"]["memory"]["Input_memory_size"] = input.memoryUsage();
@@ -131,9 +124,16 @@ void onConnectionEstablished()
             client.executeDelayed(5000, [&message]()
             {
                 client.publish(_PUBTOPIC, message.as<String>());
-                serializeJsonPretty(message, Serial);
             });
+            
+            if (!client.publish(_PUBTOPIC, message.as<String>()))
+            {
+                ESP.restart();
+            }
+
+            serializeJsonPretty(message, Serial);
         } 
+
         if (!_PUBLISHMQTT) 
         {
             serializeJson(message["data"], Serial);
