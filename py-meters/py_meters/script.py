@@ -41,10 +41,10 @@ API_TOPIC = cfg['_API_TOPIC']
 PATCH_TOPIC = API_TOPIC + '/patch'
 
 # Ads Addresses
-ADS1 = ADS1115(address=0x48)  # ADDRESS -> GND
-ADS2 = ADS1115(address=0x49)  # ADDRESS -> VDD
-ADS3 = ADS1115(address=0x4a)  # ADDRESS -> SDA
-ADS4 = ADS1115(address=0x4b)  # ADDRESS -> SDL
+# ADS1 = ADS1115(address=0x48)  # ADDRESS -> GND
+# ADS2 = ADS1115(address=0x49)  # ADDRESS -> VDD
+# ADS3 = ADS1115(address=0x4a)  # ADDRESS -> SDA
+# ADS4 = ADS1115(address=0x4b)  # ADDRESS -> SDL
 
 # Max positive bits of ADS1115's 16 bit signed integer
 ADS_FULLSCALE = cfg['_ADS_FULLSCALE']
@@ -55,7 +55,6 @@ ADS_MAX_V = 4.096 / GAIN
 client = mqtt.Client()
 
 def main():
-    p = 0
     try:
         # Create a websocket MQTT client
         client.connect_async(host=HOST, port=PORT)
@@ -123,8 +122,8 @@ def main():
                     m3.offset = cfg['_METERS']['meter-3'][input]['offset']
 
                     d3[m3.name] = {
-                            'mA': round(m3.readMa(), 2),
-                            'volts': round(m3.volts, 2),
+                            # 'mA': round(m3.readMa(), 2),
+                            # 'volts': round(m3.volts, 2),
                             m3.measurement: round(m3.maToUnit(), 2)}
                 else: 
                     m3 = VolumeSensor()
@@ -138,6 +137,8 @@ def main():
                     m3.adc = ads.readADC(m3.ads_channel, gain=GAIN)
 
                     d3[m3.name] = {
+                            # 'adc': m3.adc,
+                            # 'trimmed_adc': m3.adc - m3.ads_offset,
                             m3.measurement: round(m3.readLiters(), 2)
                             }
                     patch_list[index] = d3[m3.name]['liters']
@@ -157,8 +158,8 @@ def main():
                 m4.offset = cfg['_METERS']['meter-4'][input]['offset']
 
                 d4[m4.name] = {
-                    'mA': round(m4.readMa(), 2),
-                    'volts': round(m4.volts, 2),
+                    # 'mA': round(m4.readMa(), 2),
+                    # 'volts': round(m4.volts, 2),
                     m4.measurement: round(m4.maToUnit(), 3)
                 }
 
@@ -171,15 +172,6 @@ def main():
                          'flow': d4}
             }
 
-
-            # IMPORTANT !!
-            # Don't forget to first create the 'Tutorial Sensor' block
-            # Patch writes to non-existent blocks will be ignored
-            # The block ID
-            # The unique service name
-            # https://www.brewblox.com/dev/reference/block_types.html#tempsensorexternal
-            # We only write the field we want to change
-            # Because we're using patch, the other settings will remain unchanged
             liqr_liters = {
                 'id': 'EXT_liqrLiters',
                 'serviceId': HOSTNAME,
@@ -201,20 +193,20 @@ def main():
                 'data': {'setting[degC]': patch_list[2]},
             }
 
-            client.publish(TOPIC, json.dumps(message))
-
             client.publish(PATCH_TOPIC, json.dumps(liqr_liters))
             client.publish(PATCH_TOPIC, json.dumps(mash_liters))
             client.publish(PATCH_TOPIC, json.dumps(boil_liters))
 
-            print(json.dumps(message, sort_keys=False, indent=4))
+            client.publish(TOPIC, json.dumps(message))
 
-            print(f'sent {liqr_liters, mash_liters, boil_liters}')
+
+            # print(json.dumps(message, sort_keys=False, indent=4))
+
+            print(f'liqr_liters: {patch_list[0]}\n'
+                  f'mash_liters: {patch_list[1]}\n'
+                  f'boil_liters: {patch_list[2]}\n')
             
-            p += 1
-            print(p)
-
-            sleep(5)
+            sleep(2.5)
 
     finally:
         client.loop_stop()
