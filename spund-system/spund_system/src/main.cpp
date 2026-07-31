@@ -49,22 +49,24 @@ void setup(void)
     String vols_key;
     String temp_key;
 
-    for (auto &spund_cfg : spund_cfgs) {
+    for (auto &spund_cfg : spund_cfgs)
+    {
         vols_key = spund_cfg.spunder.spunder_id + "_vols";
         temp_key = spund_cfg.spunder.spunder_id + "_temp";
-        
+
         double retrieved_vols_value = preferences.getDouble(vols_key.c_str(), spund_cfg.spunder.desired_vols);
         String retrieved_temp_value = preferences.getString(temp_key.c_str(), spund_cfg.mqtt.temp_sensor_id);
-        
-        if (retrieved_vols_value != spund_cfg.spunder.desired_vols) {
+
+        if (retrieved_vols_value != spund_cfg.spunder.desired_vols)
+        {
             spund_cfg.spunder.desired_vols = retrieved_vols_value;
         }
 
-        if (retrieved_temp_value != spund_cfg.mqtt.temp_sensor_id) {
+        if (retrieved_temp_value != spund_cfg.mqtt.temp_sensor_id)
+        {
             spund_cfg.mqtt.temp_sensor_id = retrieved_temp_value;
         }
     }
-    
 
     for (auto &spund_cfg : spund_cfgs)
     {
@@ -120,13 +122,13 @@ void onConnectionEstablished()
 {
     client.subscribe(_SUBTOPIC, [](const String &payload)
                      {
-        StaticJsonDocument<4000> input;
+        DynamicJsonDocument input(4000);
         deserializeJson(input, payload);
         
         // DEBUG:
         // Serial.println(payload);
 
-        StaticJsonDocument<2000> message;
+        DynamicJsonDocument message(2000);
         message["key"] = _CLIENTID;
 
         for (auto &spunder : _SPUNDERS)
@@ -169,14 +171,14 @@ void onConnectionEstablished()
 
         if (_PUBLISHMQTT)
         {
-            client.executeDelayed(5000, [&message]()
+            client.executeDelayed(5000, [message]()
             {
                 if (!client.publish(_PUBTOPIC, message.as<String>()))
                 {   
                     Serial.println("restarting due to failed MQTT publish");
                     ESP.restart();
                 }
-                // serializeJsonPretty(message, Serial);
+                serializeJsonPretty(message, Serial);
             });
         } 
 
