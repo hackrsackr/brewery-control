@@ -205,6 +205,18 @@
                 "input_LRV": 4,
                 "input_URV": 20,
                 "output_LRV": 0,
+                "output_URV": 50.00,
+                "offset": 0
+            },
+            "input-3.3": {
+                "meter_id": "Flow",
+                "name": "boil density",
+                "unit": "P",
+                "ads_address": "0x4b",
+                "ads_channel": 2,
+                "input_LRV": 4,
+                "input_URV": 20,
+                "output_LRV": 0,
                 "output_URV": 48.15,
                 "offset": 0
             },
